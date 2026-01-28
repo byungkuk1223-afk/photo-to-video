@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="사진을 아름다운 슬라이드쇼 영상으로 만들어보세요. 텍스트와 전환 효과를 추가하고 MP4로 다운로드하세요.">
+    <title>📸 Photo to Video - 사진을 영상으로</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🎬</span>
+                <h1>Photo to Video</h1>
+            </div>
+            <p class="tagline">사진을 아름다운 영상으로 만들어보세요</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section" id="uploadSection">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">📷</div>
+                    <h2>사진을 여기에 드래그하세요</h2>
+                    <p>또는 클릭하여 파일 선택</p>
+                    <input type="file" id="fileInput" multiple accept="image/*" hidden>
+                </div>
+            </section>
+
+            <!-- Editor Section -->
+            <section class="editor-section" id="editorSection" style="display: none;">
+                <!-- Toolbar -->
+                <div class="toolbar">
+                    <button class="btn btn-secondary" id="addMoreBtn">
+                        <span>➕</span> 사진 추가
+                    </button>
+                    <div class="toolbar-divider"></div>
+                    <div class="setting-group">
+                        <label for="duration">슬라이드 시간</label>
+                        <select id="duration">
+                            <option value="1">1초</option>
+                            <option value="2" selected>2초</option>
+                            <option value="3">3초</option>
+                            <option value="4">4초</option>
+                            <option value="5">5초</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label for="transition">전환 효과</label>
+                        <select id="transition">
+                            <option value="none" selected>없음 (바로 전환)</option>
+                            <option value="fade">페이드</option>
+                            <option value="slide">슬라이드</option>
+                            <option value="zoom">줌</option>
+                            <option value="pixelate">픽셀화 ✨</option>
+                            <option value="circle">서클 와이프 🎬</option>
+                            <option value="heart">하트 💖</option>
+                            <option value="curtain">커튼 열림 🎭</option>
+                            <option value="glitch">글리치 📺</option>
+                            <option value="swap">스왑 🔄</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label for="motionEffect">사진 움직임</label>
+                        <select id="motionEffect">
+                            <option value="static">정지 (기본)</option>
+                            <option value="dynamic" selected>동적 (줌/팬) ✨</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label for="audioInput">배경음악 🎵</label>
+                        <input type="file" id="audioInput" accept="audio/*" style="width: 200px;">
+                    </div>
+                    <div class="toolbar-divider"></div>
+                    <div class="toolbar-divider"></div>
+
+                    <label for="imageFit">사진 비율</label>
+                    <select id="imageFit">
+                        <option value="contain" selected>전체 보이기 (여백 있음)</option>
+                        <option value="cover">꽉 채우기 (잘림 있음)</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label for="resolution">해상도</label>
+                    <select id="resolution">
+                        <option value="720">720p HD</option>
+                        <option value="1080" selected>1080p Full HD</option>
+                    </select>
+                </div>
+    </div>
+
+    <!-- Photo Grid -->
+    <div class="photo-grid" id="photoGrid">
+        <!-- Photos will be added here dynamically -->
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-bar">
+        <button class="btn btn-outline" id="previewBtn">
+            <span>▶️</span> 미리보기
+        </button>
+        <button class="btn btn-primary" id="generateBtn">
+            <span>🎥</span> 영상 생성하기
+        </button>
+    </div>
+    </section>
+
+    <!-- Preview Modal -->
+    <div class="modal" id="previewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>미리보기</h3>
+                <button class="close-btn" id="closePreview">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="preview-container" id="previewContainer">
+                    <canvas id="previewCanvas"></canvas>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closePreviewBtn">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Modal -->
+    <div class="modal" id="progressModal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3>영상 생성 중...</h3>
+            </div>
+            <div class="modal-body">
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p class="progress-text" id="progressText">0%</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Text Edit Modal -->
+    <div class="modal" id="textModal">
+        <div class="modal-content modal-medium">
+            <div class="modal-header">
+                <h3>✏️ 텍스트 편집</h3>
+                <button class="close-btn" id="closeTextModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="text-edit-form">
+                    <div class="form-group">
+                        <label for="slideText">텍스트 내용</label>
+                        <textarea id="slideText" placeholder="영상에 표시할 텍스트를 입력하세요..." rows="3"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="textPosition">위치</label>
+                            <select id="textPosition">
+                                <option value="top">상단</option>
+                                <option value="center">중앙</option>
+                                <option value="bottom" selected>하단</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="textSize">크기</label>
+                            <select id="textSize">
+                                <option value="small">작게</option>
+                                <option value="medium" selected>보통</option>
+                                <option value="large">크게</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="textColor">글자 색상</label>
+                            <input type="color" id="textColor" value="#ffffff">
+                        </div>
+                        <div class="form-group">
+                            <label for="textBgColor">배경 색상</label>
+                            <input type="color" id="textBgColor" value="#000000">
+                        </div>
+                        <div class="form-group">
+                            <label for="textBgOpacity">배경 투명도</label>
+                            <input type="range" id="textBgOpacity" min="0" max="100" value="50">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelTextBtn">취소</button>
+                <button class="btn btn-primary" id="saveTextBtn">저장</button>
+            </div>
+        </div>
+    </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Made with ❤️ | 브라우저에서 모든 작업이 처리됩니다 - 개인정보 안전!</p>
+    </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
